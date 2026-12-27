@@ -1720,111 +1720,111 @@
     "storageClass" : [
      "@safe"
     ],
-    "endline" : 29,
+    "endline" : 32,
     "endchar" : 1
    },
    {
-    "name" : "__unittest_L29_C7",
+    "name" : "__unittest_L32_C7",
     "kind" : "function",
     "protection" : "public",
     "comment" : "# 正規表現用の文字列\n",
-    "line" : 29,
+    "line" : 32,
     "char" : 7,
     "storageClass" : [
      "@safe"
     ],
-    "endline" : 68,
+    "endline" : 71,
     "endchar" : 1
    },
    {
-    "name" : "__unittest_L68_C7",
+    "name" : "__unittest_L71_C7",
     "kind" : "function",
     "protection" : "public",
     "comment" : "# 部分文字列の検索\n",
-    "line" : 68,
+    "line" : 71,
     "char" : 7,
     "storageClass" : [
      "@safe"
     ],
-    "endline" : 77,
+    "endline" : 80,
     "endchar" : 1
    },
    {
-    "name" : "__unittest_L77_C7",
+    "name" : "__unittest_L80_C7",
     "kind" : "function",
     "protection" : "public",
     "comment" : "## 部分文字列の検索 (matchFirst)\n",
-    "line" : 77,
+    "line" : 80,
     "char" : 7,
     "storageClass" : [
      "@safe"
     ],
-    "endline" : 146,
+    "endline" : 149,
     "endchar" : 1
    },
    {
-    "name" : "__unittest_L146_C7",
+    "name" : "__unittest_L149_C7",
     "kind" : "function",
     "protection" : "public",
     "comment" : "## 部分文字列の検索 (matchAll)\n",
-    "line" : 146,
+    "line" : 149,
     "char" : 7,
     "storageClass" : [
      "@safe"
     ],
-    "endline" : 193,
+    "endline" : 196,
     "endchar" : 1
    },
    {
-    "name" : "__unittest_L193_C7",
+    "name" : "__unittest_L196_C7",
     "kind" : "function",
     "protection" : "public",
     "comment" : "# 文字列の置換\n",
-    "line" : 193,
+    "line" : 196,
     "char" : 7,
     "storageClass" : [
      "@safe"
     ],
-    "endline" : 216,
+    "endline" : 219,
     "endchar" : 1
    },
    {
-    "name" : "__unittest_L216_C7",
+    "name" : "__unittest_L219_C7",
     "kind" : "function",
     "protection" : "public",
     "comment" : "# 文字列の分割\n",
-    "line" : 216,
+    "line" : 219,
     "char" : 7,
     "storageClass" : [
      "@safe"
     ],
-    "endline" : 233,
+    "endline" : 236,
     "endchar" : 1
    },
    {
-    "name" : "__unittest_L233_C7",
+    "name" : "__unittest_L236_C7",
     "kind" : "function",
     "protection" : "public",
     "comment" : "# Unicodeプロパティ\n",
-    "line" : 233,
+    "line" : 236,
     "char" : 7,
     "storageClass" : [
      "@safe"
     ],
-    "endline" : 245,
+    "endline" : 248,
     "endchar" : 1
    },
    {
-    "name" : "__unittest_L245_C7",
+    "name" : "__unittest_L248_C7",
     "kind" : "function",
     "protection" : "public",
     "comment" : "# 先読み・後読み\n",
-    "line" : 245,
+    "line" : 248,
     "char" : 7,
     "storageClass" : [
      "@safe"
     ],
-    "endline" : 321,
+    "endline" : 324,
     "endchar" : 1
    }
   ]
