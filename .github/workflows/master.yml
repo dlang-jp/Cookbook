@@ -59,13 +59,13 @@ jobs:
   #      run: rdmd ./.github/runner.d -a=${ARCH} --mode=generate-document
   #    # ドキュメントを記録する場合は以下を実行(Artifactに6か月保管されます)
   #    - name: Upload generated pages
-  #      uses: actions/upload-artifact@v3
+  #      uses: actions/upload-artifact@v4
   #      with:
   #        name: docs
   #        path: docs
   #    # カバレッジを記録する場合は以下を実行(Artifactに6か月保管されます)
   #    - name: Upload coverage result
-  #      uses: actions/upload-artifact@v3
+  #      uses: actions/upload-artifact@v4
   #      with:
   #        name: coverage-${OS}
   #        path: .cov
@@ -113,7 +113,7 @@ jobs:
       - name: Generate document tests
         run: rdmd ./.github/runner.d -a=x86_64 --mode=generate-document
       - name: Upload coverage result
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: coverage-windows
           path: .cov
@@ -212,12 +212,12 @@ jobs:
       - name: Generate document tests
         run: rdmd ./.github/runner.d -a=x86_64 --mode=generate-document
       - name: Upload generated pages
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: docs
           path: docs
       - name: Upload coverage result
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: coverage-linux
           path: .cov
@@ -262,7 +262,7 @@ jobs:
   # 21. macOS   x86_64  dmd        o   x   x
   test-osx-x86_64-dmd-latest:
     name: test-osx-x86_64-dmd-latest
-    runs-on: macos-13 # latest x86_64 image
+    runs-on: macos-15-intel # latest x86_64 image
     steps:
       - uses: actions/checkout@v3
       - name: Install D compiler
@@ -288,7 +288,7 @@ jobs:
       - name: Generate document tests
         run: rdmd ./.github/runner.d -a=x86_64 --mode=generate-document
       - name: Upload coverage result
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: coverage-osx
           path: .cov
@@ -320,17 +320,17 @@ jobs:
     steps:
       - uses: actions/checkout@v3
       - name: Download Windows coverage result
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
         with:
           name: coverage-windows
           path: .cov-windows
       - name: Download Linux coverage result
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
         with:
           name: coverage-linux
           path: .cov-linux
       - name: Download OSX coverage result
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
         with:
           name: coverage-osx
           path: .cov-osx
@@ -344,7 +344,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Download generated pages
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
         with:
           name: docs
           path: docs
