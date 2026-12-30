@@ -1994,45 +1994,25 @@
     "comment" : "文字列の連結③\n\n数値などの様々な値を文字列化したうえで連結した結果を得るには、`std.conv` の `text` 関数を利用します。\n\n`text` : https://dlang.org/phobos/std_conv.html#text\n",
     "line" : 238,
     "char" : 1,
-    "endline" : 262,
+    "endline" : 266,
     "endchar" : 1
    },
    {
-    "name" : "__unittest_L262_C1",
+    "name" : "__unittest_L266_C1",
     "kind" : "function",
     "protection" : "public",
-    "comment" : "書式化文字列\n\n`std.format` の `format` を使います。\n\nhttps://dlang.org/phobos/std_format.html#.format\n",
-    "line" : 262,
+    "comment" : "埋め込み文字列を使って変数や式の値を文字列にする例です。\n\n二重引用符の前に `i` を付け、埋め込む式をドル記号に続く丸括弧で囲みます。\n名前と個数を埋め込んで「Alice: 4 items」という文字列を作ります。個数には `count + 1` の計算結果を使います。\n\nこの記法で得られるのは、文字列の断片や式の値などからなる補間式シーケンス（Interpolation Expression Sequence、IES）です。\n`string` を受け取る関数に渡すときは、`std.conv.text` で1つの文字列にまとめます。\n\n仕様: https://dlang.org/spec/istring.html\n",
+    "line" : 266,
     "char" : 1,
-    "endline" : 278,
+    "endline" : 296,
     "endchar" : 1
    },
    {
-    "name" : "__unittest_L278_C1",
+    "name" : "__unittest_L296_C1",
     "kind" : "function",
     "protection" : "public",
-    "comment" : "完全一致、辞書順での比較\n",
-    "line" : 278,
-    "char" : 1,
-    "endline" : 292,
-    "endchar" : 1
-   },
-   {
-    "name" : "__unittest_L292_C1",
-    "kind" : "function",
-    "protection" : "public",
-    "comment" : "大文字小文字を無視して比較\n\n`std.uni` の `icmp` を使います\n\n`icmp` : https://dlang.org/phobos/std_uni.html#icmp\n",
-    "line" : 292,
-    "char" : 1,
-    "endline" : 317,
-    "endchar" : 1
-   },
-   {
-    "name" : "__unittest_L317_C1",
-    "kind" : "function",
-    "protection" : "public",
-    "comment" : "「で始まる」「で終わる」の例\n\n`std.algorithm` の `startsWith`, `endsWith` を使います。\n\n`startsWith` : $(LINK https://dlang.org/phobos/std_algorithm_searching.html#.startsWith)$(BR)\n`endsWith` : $(LINK https://dlang.org/phobos/std_algorithm_searching.html#.endsWith)\n",
-    "line" : 317,
+    "comment" : "埋め込み文字列で価格を小数点以下2桁にそろえる例です。\n\n価格の 12.5 は 12.50 と表示し、個数の 3 は整数のまま表示します。\n先に `text` で文字列にまとめると、どの数値が `double` だったか分からなくなります。\n\nそこで、埋め込み文字列を `PriceLabel.display` に直接渡します。\n`display` には、通常の `string` を受け取る関数と、補間式シーケンスを受け取る関数テンプレートを用意します。\n後者では、`InterpolationHeader` と `InterpolationFooter` の間の引数を順に調べ、`double` の値だけに `format` を使います。\n",
+    "line" : 296,
     "char" : 1,
     "endline" : 339,
     "endchar" : 1
@@ -2041,53 +2021,103 @@
     "name" : "__unittest_L339_C1",
     "kind" : "function",
     "protection" : "public",
-    "comment" : "文字列が出現する位置を検索します。\n\n`std.string` の `indexOf` を使用します。\n\n`indexOf` : https://dlang.org/phobos/std_string.html#.indexOf\n",
+    "comment" : "埋め込み文字列から式と計算結果の両方を取り出す例です。\n\n式の表記「2 + 3」と計算結果の 5 を並べて、「2 + 3 = 5」という文字列を作ります。\nここではコンパイル時に計算できる式を1つだけ埋め込み、固定の文字列を含まないシーケンスをテンプレート引数に渡します。\n`Parts[0].expression` が式を表す文字列、`Parts[1]` が計算結果です。\n",
     "line" : 339,
     "char" : 1,
-    "endline" : 380,
+    "endline" : 362,
     "endchar" : 1
    },
    {
-    "name" : "__unittest_L380_C1",
+    "name" : "__unittest_L362_C1",
+    "kind" : "function",
+    "protection" : "public",
+    "comment" : "書式化文字列\n\n`std.format` の `format` を使います。\n\nhttps://dlang.org/phobos/std_format.html#.format\n",
+    "line" : 362,
+    "char" : 1,
+    "endline" : 378,
+    "endchar" : 1
+   },
+   {
+    "name" : "__unittest_L378_C1",
+    "kind" : "function",
+    "protection" : "public",
+    "comment" : "完全一致、辞書順での比較\n",
+    "line" : 378,
+    "char" : 1,
+    "endline" : 392,
+    "endchar" : 1
+   },
+   {
+    "name" : "__unittest_L392_C1",
+    "kind" : "function",
+    "protection" : "public",
+    "comment" : "大文字小文字を無視して比較\n\n`std.uni` の `icmp` を使います\n\n`icmp` : https://dlang.org/phobos/std_uni.html#icmp\n",
+    "line" : 392,
+    "char" : 1,
+    "endline" : 417,
+    "endchar" : 1
+   },
+   {
+    "name" : "__unittest_L417_C1",
+    "kind" : "function",
+    "protection" : "public",
+    "comment" : "「で始まる」「で終わる」の例\n\n`std.algorithm` の `startsWith`, `endsWith` を使います。\n\n`startsWith` : $(LINK https://dlang.org/phobos/std_algorithm_searching.html#.startsWith)$(BR)\n`endsWith` : $(LINK https://dlang.org/phobos/std_algorithm_searching.html#.endsWith)\n",
+    "line" : 417,
+    "char" : 1,
+    "endline" : 439,
+    "endchar" : 1
+   },
+   {
+    "name" : "__unittest_L439_C1",
+    "kind" : "function",
+    "protection" : "public",
+    "comment" : "文字列が出現する位置を検索します。\n\n`std.string` の `indexOf` を使用します。\n\n`indexOf` : https://dlang.org/phobos/std_string.html#.indexOf\n",
+    "line" : 439,
+    "char" : 1,
+    "endline" : 480,
+    "endchar" : 1
+   },
+   {
+    "name" : "__unittest_L480_C1",
     "kind" : "function",
     "protection" : "public",
     "comment" : "文字列の置換\n\n`std.array` の `replace` あるいは `replaceFirst`, `replaceLast`, `replaceInPlace`, `replaceInto` を使用します。\nただし、 `replace`, `replaceInPlace` に関しては `std.string` の中にもaliasがあるため、どちらからimportしてもよいです。\n\nそれぞれの違いは以下。\n\n| 置換関数 | 特徴 |\n|:--------:|:-----|\n| replace        | 第1引数の文字列(配列)の中の、第2引数に完全一致する **すべての** 部分を、第3引数の文字列(配列)で置き換えた新しい文字列を返します。 |\n| replaceFirst   | 第1引数の文字列(配列)の中の、第2引数に完全一致する **最初の** 部分を、第3引数の文字列(配列)で置き換えた新しい文字列を返します。 |\n| replaceLast    | 第1引数の文字列(配列)の中の、第2引数に完全一致する **最後の** 部分を、第3引数の文字列(配列)で置き換えた新しい文字列を返します。 |\n| replaceInto    | 第2引数の文字列(配列)の中の、第3引数に完全一致する **すべての** 部分を、第4引数の文字列(配列)で置き換えて **第1引数のOutputRangeにput** します。 |\n| replaceInPlace | 第1引数の文字列(配列)の中の、**第2引数～第3引数** までの部分を、第4引数の文字列(配列)で **上書きで置き換えて** 返します。 |\n\n`replace`, `replaceFirst`, `replaceLast` は元の文字列はそのままに、新しい文字列を作成します。これにはメモリ割り当てが発生します。\n\n`replaceInto` は、元の文字列はそのままに、新しい文字列を作成するというのは `replace` と同じですが、新しくできた文字列をOutputRangeの中に入れてくれるので、この関数の中で新しいメモリ割り当ては行われません。例えば数百MBある文字列を置換してファイルに書き出したい、とかのユースケースで役に立ちます。\n\n`replaceInPlace` は、元の文字列を上書きします。また、文字列の一致箇所という置換方法はできないため、第2引数と第3引数には `indexOf()` と文字列長を組み合わせて、添え字の範囲を指定する必要があります。$(BR)\n単に `text.replaceInPlace(text.indexOf(a), text.indexOf(a) + a.length, b)` は、 `text = text.replace(a, b)` と同じです。ただし、特殊な状況下(`dchar[]`を`dchar[]`で置換し、より短い文字列になる場合)では、メモリ割り当てが発生しません。\n",
-    "line" : 380,
+    "line" : 480,
     "char" : 1,
-    "endline" : 413,
+    "endline" : 513,
     "endchar" : 1
    },
    {
-    "name" : "__unittest_L413_C1",
+    "name" : "__unittest_L513_C1",
     "kind" : "function",
     "protection" : "public",
     "comment" : "文字列の置換(正規表現)\n\n`std.regex` の `replaceAll`, `replaceFirst` を使用します。\nちなみに、以下のサンプルでは紹介しませんが、 `replace` に対する `replaceInto` と同様にOutputRange用の `replaceAllInto`, `replaceFirstInto` もあります。\n",
-    "line" : 413,
+    "line" : 513,
     "char" : 1,
-    "endline" : 436,
+    "endline" : 536,
     "endchar" : 1
    },
    {
-    "name" : "__unittest_L436_C1",
+    "name" : "__unittest_L536_C1",
     "kind" : "function",
     "protection" : "public",
     "comment" : "プログラムの整形文字列表現\n\nchompPrefixやstrip、outdent、などを使うことで、プログラム言語などの文字列表現をいい感じに記載することができます。\n\nポイントはoutdentでインデントを解除することで、その前後にoutdentの入力にマッチするようにいい感じにchompPrefixで先頭の改行を削除したり、outdent結果を欲しい形に合うようにstripで先頭・末尾の改行を含む空白文字を削除するなどの前処理・後処理をします。\n\nパーサーを扱うようなプログラムなどで活躍します。\n\n`outdent`: https://dlang.org/phobos/std_string.html#.outdent$(BR)\n`chompPrefix`: https://dlang.org/phobos/std_string.html#.chompPrefix$(BR)\n`strip`: https://dlang.org/phobos/std_string.html#.strip\n",
-    "line" : 436,
+    "line" : 536,
     "char" : 1,
-    "endline" : 517,
+    "endline" : 617,
     "endchar" : 1
    },
    {
-    "name" : "__unittest_L517_C7",
+    "name" : "__unittest_L617_C7",
     "kind" : "function",
     "protection" : "public",
     "comment" : "16進数文字列の変換\n\nバイト列を16進数の文字列で表現したものをバイト列に変換するのと、その逆を行います。\n\nSee_Also:\n    - https://dlang.org/phobos/std_conv.html#hexString\n    - https://dlang.org/phobos/std_conv.html#to\n    - https://dlang.org/phobos/std_range.html#chunks\n    - https://dlang.org/phobos/std_algorithm_iteration.html#.map\n    - https://dlang.org/phobos/std_array.html#.array\n    - https://dlang.org/phobos/std_format.html#.format\n    - https://dlang.org/phobos/std_digest.html#.toHexString\n\n$(WORKAROUND_ISSUE22230)\n",
-    "line" : 517,
+    "line" : 617,
     "char" : 7,
     "storageClass" : [
      "@safe"
     ],
-    "endline" : 551,
+    "endline" : 651,
     "endchar" : 1
    }
   ]

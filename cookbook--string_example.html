@@ -553,6 +553,103 @@ dstring s3 = dtext(<span class="d_string">"data/"</span>, 2, <span class="d_stri
 </pre>
 </div>
 <div class="ddoc_examples"><span class="ddoc_examples_header">Examples:</span>
+ 埋め込み文字列を使って変数や式の値を文字列にする例です。
+<div class="ddoc_blankline"></div>
+
+二重引用符の前に <span class="d_inlinecode donthyphenate notranslate">i</span> を付け、埋め込む式をドル記号に続く丸括弧で囲みます。
+名前と個数を埋め込んで「Alice: 4 items」という文字列を作ります。個数には <span class="d_inlinecode donthyphenate notranslate">count + 1</span> の計算結果を使います。
+<div class="ddoc_blankline"></div>
+
+この記法で得られるのは、文字列の断片や式の値などからなる補間式シーケンス（Interpolation Expression Sequence、IES）です。
+<span class="d_inlinecode donthyphenate notranslate">string</span> を受け取る関数に渡すときは、<span class="d_inlinecode donthyphenate notranslate">std.conv.text</span> で1つの文字列にまとめます。
+<div class="ddoc_blankline"></div>
+
+仕様: <a href="https://dlang.org/spec/istring.html">https://dlang.org/spec/istring.html</a>
+<pre class="d_code notranslate"><span class="d_keyword">import</span> std.conv : text;
+
+string name = <span class="d_string">"Alice"</span>;
+<span class="d_keyword">int</span> count = 3;
+
+string message = <span class="d_string">i"$(name): $(count + 1) items"</span>.text;
+<span class="d_keyword">assert</span>(message == <span class="d_string">"Alice: 4 items"</span>);
+
+<span class="d_comment">// text を通常の関数呼び出しで書いても同じです
+</span><span class="d_keyword">assert</span>(text(<span class="d_string">i"$(name): $(count + 1) items"</span>) == message);
+<span class="d_keyword">assert</span>(message == text(name, <span class="d_string">": "</span>, count + 1, <span class="d_string">" items"</span>));
+
+<span class="d_comment">// string を1つ受け取る関数に渡す場合
+</span>string identity(string s) { <span class="d_keyword">return</span> s; }
+<span class="d_keyword">static</span> <span class="d_keyword">assert</span>(!<span class="d_keyword">__traits</span>(compiles, identity(<span class="d_string">i"$(name)"</span>)));
+<span class="d_keyword">assert</span>(identity(<span class="d_string">i"$(name)"</span>.text) == name);
+</pre>
+</div>
+<div class="ddoc_examples"><span class="ddoc_examples_header">Examples:</span>
+ 埋め込み文字列で価格を小数点以下2桁にそろえる例です。
+<div class="ddoc_blankline"></div>
+
+価格の 12.5 は 12.50 と表示し、個数の 3 は整数のまま表示します。
+先に <span class="d_inlinecode donthyphenate notranslate">text</span> で文字列にまとめると、どの数値が <span class="d_inlinecode donthyphenate notranslate">double</span> だったか分からなくなります。
+<div class="ddoc_blankline"></div>
+
+そこで、埋め込み文字列を <span class="d_inlinecode donthyphenate notranslate">PriceLabel.display</span> に直接渡します。
+<span class="d_inlinecode donthyphenate notranslate">display</span> には、通常の <span class="d_inlinecode donthyphenate notranslate">string</span> を受け取る関数と、補間式シーケンスを受け取る関数テンプレートを用意します。
+後者では、<span class="d_inlinecode donthyphenate notranslate">InterpolationHeader</span> と <span class="d_inlinecode donthyphenate notranslate">InterpolationFooter</span> の間の引数を順に調べ、<span class="d_inlinecode donthyphenate notranslate">double</span> の値だけに <span class="d_inlinecode donthyphenate notranslate">format</span> を使います。
+<pre class="d_code notranslate"><span class="d_keyword">import</span> core.interpolation : InterpolationHeader, InterpolationFooter;
+<span class="d_keyword">import</span> std.array : appender;
+<span class="d_keyword">import</span> std.conv : text;
+<span class="d_keyword">import</span> std.format : format;
+
+<span class="d_comment">// 同名の関数をオーバーロードできるように構造体にまとめます
+</span><span class="d_keyword">struct</span> PriceLabel
+{
+    <span class="d_keyword">static</span> string display(string s) { <span class="d_keyword">return</span> s; }
+
+    <span class="d_keyword">static</span> string display(Args...)(InterpolationHeader, Args args, InterpolationFooter)
+    {
+        <span class="d_keyword">auto</span> buffer = appender!string;
+        <span class="d_keyword">static</span> <span class="d_keyword">foreach</span> (i, T; Args)
+        {
+            <span class="d_keyword">static</span> <span class="d_keyword">if</span> (<span class="d_keyword">is</span>(T == <span class="d_keyword">double</span>))
+                buffer.put(format!<span class="d_string">"%.2f"</span>(args[i]));
+            <span class="d_keyword">else</span>
+                <span class="d_comment">// text は固定部分をそのまま、式の目印を空文字列にします
+</span>                buffer.put(text(args[i]));
+        }
+        <span class="d_keyword">return</span> buffer.data;
+    }
+}
+
+<span class="d_keyword">double</span> price = 12.5;
+<span class="d_keyword">int</span> count = 3;
+<span class="d_keyword">assert</span>(PriceLabel.display(<span class="d_string">"price = 12.5"</span>) == <span class="d_string">"price = 12.5"</span>);
+<span class="d_keyword">assert</span>(PriceLabel.display(<span class="d_string">i"price = $(price)"</span>.text) == <span class="d_string">"price = 12.5"</span>);
+<span class="d_keyword">assert</span>(PriceLabel.display(<span class="d_string">i"price = $(price)"</span>) == <span class="d_string">"price = 12.50"</span>);
+<span class="d_keyword">assert</span>(PriceLabel.display(<span class="d_string">i"price = $(price), count = $(count)"</span>)
+       == <span class="d_string">"price = 12.50, count = 3"</span>);
+</pre>
+</div>
+<div class="ddoc_examples"><span class="ddoc_examples_header">Examples:</span>
+ 埋め込み文字列から式と計算結果の両方を取り出す例です。
+<div class="ddoc_blankline"></div>
+
+式の表記「2 + 3」と計算結果の 5 を並べて、「2 + 3 = 5」という文字列を作ります。
+ここではコンパイル時に計算できる式を1つだけ埋め込み、固定の文字列を含まないシーケンスをテンプレート引数に渡します。
+<span class="d_inlinecode donthyphenate notranslate">Parts[0].expression</span> が式を表す文字列、<span class="d_inlinecode donthyphenate notranslate">Parts[1]</span> が計算結果です。
+<pre class="d_code notranslate"><span class="d_keyword">import</span> core.interpolation : InterpolationHeader, InterpolationFooter;
+<span class="d_keyword">import</span> std.conv : text;
+
+<span class="d_keyword">template</span> explain(InterpolationHeader header, Parts...)
+{
+    <span class="d_comment">// 先頭の印を除くと、式の目印、式の値、末尾の印が残ります
+</span>    <span class="d_keyword">static</span> <span class="d_keyword">assert</span>(Parts.length == 3);
+    <span class="d_keyword">static</span> <span class="d_keyword">assert</span>(Parts[2] == InterpolationFooter());
+    <span class="d_keyword">enum</span> explain = text(Parts[0].expression, <span class="d_string">" = "</span>, Parts[1]);
+}
+
+<span class="d_keyword">static</span> <span class="d_keyword">assert</span>(explain!<span class="d_string">i"$(2 + 3)"</span> == <span class="d_string">"2 + 3 = 5"</span>);
+</pre>
+</div>
+<div class="ddoc_examples"><span class="ddoc_examples_header">Examples:</span>
  書式化文字列
 <div class="ddoc_blankline"></div>
 
