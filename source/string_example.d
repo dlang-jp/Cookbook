@@ -253,6 +253,106 @@ unittest
 }
 
 /++
+埋め込み文字列を使って変数や式の値を文字列にする例です。
+
+二重引用符の前に `i` を付け、埋め込む式をドル記号に続く丸括弧で囲みます。
+名前と個数を埋め込んで「Alice: 4 items」という文字列を作ります。個数には `count + 1` の計算結果を使います。
+
+この記法で得られるのは、文字列の断片や式の値などからなる補間式シーケンス（Interpolation Expression Sequence、IES）です。
+`string` を受け取る関数に渡すときは、`std.conv.text` で1つの文字列にまとめます。
+
+仕様: https://dlang.org/spec/istring.html
++/
+unittest
+{
+    import std.conv : text;
+
+    string name = "Alice";
+    int count = 3;
+
+    string message = i"$(name): $(count + 1) items".text;
+    assert(message == "Alice: 4 items");
+
+    // text を通常の関数呼び出しで書いても同じです
+    assert(text(i"$(name): $(count + 1) items") == message);
+    assert(message == text(name, ": ", count + 1, " items"));
+
+    // string を1つ受け取る関数に渡す場合
+    string identity(string s) { return s; }
+    static assert(!__traits(compiles, identity(i"$(name)")));
+    assert(identity(i"$(name)".text) == name);
+}
+
+/++
+埋め込み文字列で価格を小数点以下2桁にそろえる例です。
+
+価格の 12.5 は 12.50 と表示し、個数の 3 は整数のまま表示します。
+先に `text` で文字列にまとめると、どの数値が `double` だったか分からなくなります。
+
+そこで、埋め込み文字列を `PriceLabel.display` に直接渡します。
+`display` には、通常の `string` を受け取る関数と、補間式シーケンスを受け取る関数テンプレートを用意します。
+後者では、`InterpolationHeader` と `InterpolationFooter` の間の引数を順に調べ、`double` の値だけに `format` を使います。
++/
+unittest
+{
+    import core.interpolation : InterpolationHeader, InterpolationFooter;
+    import std.array : appender;
+    import std.conv : text;
+    import std.format : format;
+
+    // 同名の関数をオーバーロードできるように構造体にまとめます
+    struct PriceLabel
+    {
+        static string display(string s) { return s; }
+
+        static string display(Args...)(InterpolationHeader, Args args, InterpolationFooter)
+        {
+            auto buffer = appender!string;
+            static foreach (i, T; Args)
+            {
+                static if (is(T == double))
+                    buffer.put(format!"%.2f"(args[i]));
+                else
+                    // text は固定部分をそのまま、式の目印を空文字列にします
+                    buffer.put(text(args[i]));
+            }
+            return buffer.data;
+        }
+    }
+
+    double price = 12.5;
+    int count = 3;
+    assert(PriceLabel.display("price = 12.5") == "price = 12.5");
+    assert(PriceLabel.display(i"price = $(price)".text) == "price = 12.5");
+    assert(PriceLabel.display(i"price = $(price)") == "price = 12.50");
+    assert(PriceLabel.display(i"price = $(price), count = $(count)")
+           == "price = 12.50, count = 3");
+}
+
+/++
+埋め込み文字列から式と計算結果の両方を取り出す例です。
+
+式の表記「2 + 3」と計算結果の 5 を並べて、「2 + 3 = 5」という文字列を作ります。
+ここではコンパイル時に計算できる式を1つだけ埋め込み、固定の文字列を含まないシーケンスをテンプレート引数に渡します。
+`Parts[0].expression` が式を表す文字列、`Parts[1]` が計算結果です。
++/
+unittest
+{
+    import core.interpolation : InterpolationHeader, InterpolationFooter;
+    import std.conv : text;
+
+    template explain(InterpolationHeader header, Parts...)
+    {
+        // 先頭の印を除くと、式の目印、式の値、末尾の印が残ります
+        static assert(Parts.length == 3);
+        static assert(Parts[2] == InterpolationFooter());
+        enum explain = text(Parts[0].expression, " = ", Parts[1]);
+    }
+
+    static assert(explain!i"$(2 + 3)" == "2 + 3 = 5");
+}
+
+/++
 書式化文字列
 
 `std.format` の `format` を使います。
