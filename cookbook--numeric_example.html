@@ -361,7 +361,14 @@ std.math.isClose : <a href="https://dlang.org/phobos/std_math.html#.isClose">htt
  コサイン類似度を計算する例です。
 <div class="ddoc_blankline"></div>
 
-2つのレンジを受け取って、その類似度を0-1で返します。
+要素数の等しい2つの浮動小数点数のレンジをベクトルとみなし、向きの近さを調べます。
+どちらもゼロベクトルでなければ、数学上の値は−1から1までです。
+同じ向きなら1、直交すれば0、反対向きなら−1です。
+ここで <span class="d_inlinecode donthyphenate notranslate">[0, 1]</span> と <span class="d_inlinecode donthyphenate notranslate">[0, 0]</span> をそれぞれ <span class="d_inlinecode donthyphenate notranslate">[1, 0]</span> と比べてみます。
+<span class="d_inlinecode donthyphenate notranslate">std.numeric.cosineSimilarity</span> の戻り値はどちらも0です。
+<span class="d_inlinecode donthyphenate notranslate">[0, 0]</span> は要素が2個あっても、向きを定められません。
+少なくとも、直交と解釈する前にゼロベクトルでないことを確かめます。
+極端に大きい値や小さい値では浮動小数点演算のオーバーフローやアンダーフローにも注意が必要です。
 <pre class="d_code notranslate"><span class="d_keyword">import</span> std.math : isClose;
 <span class="d_keyword">import</span> std.numeric : cosineSimilarity;
 
@@ -370,6 +377,12 @@ std.math.isClose : <a href="https://dlang.org/phobos/std_math.html#.isClose">htt
 
 <span class="d_keyword">auto</span> s = cosineSimilarity(a, b);
 <span class="d_keyword">assert</span>(s.isClose(0.9467292624062573));
+
+<span class="d_keyword">auto</span> x = [1.0, 0.0];
+<span class="d_keyword">assert</span>(cosineSimilarity(x, [1.0, 0.0]) == 1.0);
+<span class="d_keyword">assert</span>(cosineSimilarity(x, [0.0, 1.0]) == 0.0);
+<span class="d_keyword">assert</span>(cosineSimilarity(x, [-1.0, 0.0]) == -1.0);
+<span class="d_keyword">assert</span>(cosineSimilarity(x, [0.0, 0.0]) == 0.0);
 </pre>
 </div>
 <div class="ddoc_examples"><span class="ddoc_examples_header">Examples:</span>
