@@ -106,3 +106,63 @@ unittest
     auto x_inv = normalDistributionInverse(p);
     assert(x_inv.isClose(x));
 }
+
+/++
+高速フーリエ変換で波形の繰り返し周期を調べる例です。
+
+1秒ごとに測った値 4, 3, 2, 3, 4, 3, 2, 3 から、周波数 0.25 Hz、周期4秒を求めます。
+
+`std.numeric.fft` は Cooley–Tukey 法を用いて、等間隔で測った値を周波数ごとの係数に変換します。
+実数を入力しても複素数が返ります。出力型の既定値は `double` なので、この例の戻り値は `std.complex.Complex!double[]` です。
+ここでは点数を2以上の2の累乗とし、測定間隔を正の値とします。
+
+0 Hz の直流成分（平均値に対応）は除きます。実数入力では正負の周波数の係数の絶対値が等しいので、
+添字1から点数の半分までを調べ、絶対値が最大の係数を選びます。
+周波数は添字を「点数 × 測定間隔」で割った値、周期は周波数の逆数です。
+
+直流以外の係数がすべて0なら0 Hzを返し、周期は計算しません。実測値ではノイズや丸め誤差への対処が必要です。
+複数の振動を含む場合、選んだ成分の周期が波形全体の周期と一致するとは限りません。係数の絶対値と振幅の大小関係も異なることがあります。
+
+std.numeric.fft : $(LINK https://dlang.org/library/std/numeric/fft.html)
++/
+unittest
+{
+    import std.complex : Complex, sqAbs;
+    import std.math : isClose;
+    import std.numeric : fft;
+
+    double peakFrequency(Complex!double[] spectrum, double interval)
+    {
+        size_t index = 0;
+        double largest = 0.0;
+        foreach (k; 1 .. spectrum.length / 2 + 1)
+        {
+            // 絶対値の二乗を比べれば、平方根を求めずに済みます。
+            auto value = sqAbs(spectrum[k]);
+            if (value > largest)
+            {
+                largest = value;
+                index = k;
+            }
+        }
+        return index / (spectrum.length * interval);
+    }
+
+    double[] samples = [4, 3, 2, 3, 4, 3, 2, 3];
+    Complex!double[] bins = fft(samples);
+
+    auto frequency = peakFrequency(bins, 1.0);
+    assert(frequency.isClose(0.25));
+    if (frequency > 0.0)
+        assert((1.0 / frequency).isClose(4.0));
+
+    // 同じ値を0.5秒間隔で測った場合
+    assert(peakFrequency(bins, 0.5).isClose(0.5));
+
+    // 一定値なら振動なし、交互の値なら0.5 Hz
+    assert(peakFrequency(fft([3.0, 3, 3, 3]), 1.0) == 0.0);
+    assert(peakFrequency(fft([4.0, 2, 4, 2]), 1.0).isClose(0.5));
+
+    // 波形全体は4秒周期ですが、選ばれる成分は2秒周期です。
+    assert(peakFrequency(fft([10.0, 3, 4, 3, 10, 3, 4, 3]), 1.0).isClose(0.5));
+}
